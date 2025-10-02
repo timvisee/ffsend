@@ -48,7 +48,8 @@ before_script:
     - cargo check --no-default-features --features send2,crypto-openssl --verbose
     - cargo check --no-default-features --features send3,crypto-openssl --verbose
     - cargo check --no-default-features --features send2,send3,crypto-openssl --verbose
-    - cargo check --no-default-features --features send3,crypto-ring,archive --verbose
+    - cargo check --no-default-features --features send3,crypto-ring,archive-tar --verbose
+    - cargo check --no-default-features --features send3,crypto-ring,archive-zip --verbose
     - cargo check --no-default-features --features send3,crypto-ring,history --verbose
     - cargo check --no-default-features --features send3,crypto-ring,qrcode --verbose
     - cargo check --no-default-features --features send3,crypto-ring,urlshorten --verbose

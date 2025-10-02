@@ -18,7 +18,9 @@ use tempfile::{Builder as TempBuilder, NamedTempFile};
 
 use super::select_api_version;
 #[cfg(feature = "archive")]
-use crate::archive::archive::Archive;
+use crate::archive::extractor::Extractor;
+#[cfg(feature = "archive")]
+use crate::archive::format::ArchiveFormat;
 use crate::client::create_config;
 use crate::cmd::matcher::{download::DownloadMatcher, main::MainMatcher, Matcher};
 #[cfg(feature = "history")]
@@ -109,7 +111,7 @@ impl<'a> Download<'a> {
         #[cfg(feature = "archive")]
         {
             // Ask to extract if downloading an archive
-            if !extract && metadata.metadata().is_archive() {
+            if !extract && matcher_download.is_archive(metadata.metadata().mime()) {
                 if prompt_yes(
                     "You're downloading an archive, extract it into the selected directory?",
                     Some(true),
@@ -134,13 +136,22 @@ impl<'a> Download<'a> {
         );
         #[cfg(feature = "archive")]
         let output_path = target.clone();
+        #[cfg(feature = "archive")]
+        #[allow(unused_mut)]
+        let mut archive_format = ArchiveFormat::None;
 
         #[cfg(feature = "archive")]
         {
             // Allocate an archive file, and update the download and target paths
             if extract {
-                // TODO: select the extension dynamically
-                let archive_extention = ".tar";
+                archive_format = matcher_download.archive_format(metadata.metadata().mime());
+                let archive_extention = match archive_format {
+                    ArchiveFormat::None => "",
+                    #[cfg(feature = "archive-tar")]
+                    ArchiveFormat::Tar => ".tar",
+                    #[cfg(feature = "archive-zip")]
+                    ArchiveFormat::Zip => ".zip",
+                };
 
                 // Allocate a temporary file to download the archive to
                 tmp_archive = Some(
@@ -184,7 +195,9 @@ impl<'a> Download<'a> {
                 eprintln!("Extracting...");
 
                 // Extract the downloaded file
-                Archive::new(tmp_archive.unwrap().into_file())
+                let file = tmp_archive.unwrap().into_file();
+                let mut extractor = Extractor::with_format(archive_format, file);
+                extractor
                     .extract(output_path)
                     .map_err(ExtractError::Extract)?;
             }

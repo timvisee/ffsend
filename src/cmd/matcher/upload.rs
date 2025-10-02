@@ -2,6 +2,8 @@ use clap::ArgMatches;
 use ffsend_api::{api::Version as ApiVersion, config, url::Url};
 
 use super::Matcher;
+#[cfg(feature = "archive")]
+use crate::archive::format::ArchiveFormat;
 use crate::cmd::{
     arg::{
         ArgDownloadLimit, ArgExpiryTime, ArgGenPassphrase, ArgHost, ArgPassword, CmdArgFlag,
@@ -109,7 +111,48 @@ impl<'a: 'b, 'b> UploadMatcher<'a> {
     /// Check whether to archive the file to upload.
     #[cfg(feature = "archive")]
     pub fn archive(&self) -> bool {
+        #[cfg(feature = "archive-tar")]
+        if (self.tar()) {
+            return true;
+        }
+
+        #[cfg(feature = "archive-zip")]
+        if (self.zip()) {
+            return true;
+        }
+
+        false
+    }
+
+    /// Check whether user requested TAR format.
+    #[cfg(feature = "archive-tar")]
+    pub fn tar(&self) -> bool {
+        self.matches.is_present("tar") || env_var_present("FFSEND_ARCHIVE_TAR")
+        ||
+        // keep for compatibility
         self.matches.is_present("archive") || env_var_present("FFSEND_ARCHIVE")
+    }
+
+    /// Check whether user requested ZIP format.
+    #[cfg(feature = "archive-zip")]
+    pub fn zip(&self) -> bool {
+        self.matches.is_present("zip") || env_var_present("FFSEND_ARCHIVE_ZIP")
+    }
+
+    /// Select archive format based on flags; defaults to TAR.
+    #[cfg(feature = "archive")]
+    pub fn archive_format(&self) -> ArchiveFormat {
+        #[cfg(feature = "archive-zip")]
+        if self.zip() {
+            return ArchiveFormat::Zip;
+        }
+
+        #[cfg(feature = "archive-tar")]
+        if self.tar() {
+            return ArchiveFormat::Tar;
+        }
+
+        ArchiveFormat::None
     }
 
     /// Check whether to open the file URL in the user's browser.

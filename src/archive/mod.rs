@@ -1,2 +1,3 @@
-pub mod archive;
-pub mod archiver;
+#[cfg(feature = "archive")]
+pub mod extractor;
+pub mod format;

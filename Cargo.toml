@@ -55,10 +55,16 @@ name = "ffsend"
 path = "src/main.rs"
 
 [features]
-default = ["archive", "clipboard", "crypto-ring", "history", "infer-command", "qrcode", "send3", "urlshorten"]
+default = ["archive-tar", "archive-zip", "clipboard", "crypto-ring", "history", "infer-command", "qrcode", "send3", "urlshorten"]
 
 # Compile with file archiving support
-archive = ["tar"]
+archive = []
+
+# TAR archive support
+archive-tar = ["archive", "tar"]
+
+# Optional ZIP archive support
+archive-zip = ["archive", "zip"]
 
 # Support for putting share URLs in clipboard
 clipboard = ["clip", "which"]
@@ -119,6 +125,7 @@ rpassword = "5"
 serde = "1"
 serde_derive = "1"
 tar = { version = "0.4", optional = true }
+zip = { version = "0.6", optional = true }
 tempfile = "3"
 toml = "0.5"
 urlshortener = { version = "3", optional = true }

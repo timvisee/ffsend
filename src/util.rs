@@ -1044,6 +1044,10 @@ pub fn features_list() -> Vec<&'static str> {
     let mut features = Vec::new();
 
     // Add each feature
+    #[cfg(feature = "archive-tar")]
+    features.push("archive-tar");
+    #[cfg(feature = "archive-zip")]
+    features.push("archive-zip");
     #[cfg(feature = "archive")]
     features.push("archive");
     #[cfg(feature = "clipboard")]
@@ -1060,7 +1064,7 @@ pub fn features_list() -> Vec<&'static str> {
     features.push("urlshorten");
     #[cfg(feature = "infer-command")]
     features.push("infer-command");
-    #[cfg(feature = "no-qcolor")]
+    #[cfg(feature = "no-color")]
     features.push("no-color");
     #[cfg(feature = "send2")]
     features.push("send2");
