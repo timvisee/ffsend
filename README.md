@@ -540,7 +540,7 @@ cargo build --release --features no-color
 cargo install --no-default-features --features send3,crypto-ring
 
 # With history and clipboard support
-cargo install --no-default--features --features send3,crypto-ring,history,clipboard
+cargo install --no-default-features --features send3,crypto-ring,history,clipboard
 ```
 
 For Windows systems it is recommended to provide the `no-color` flag, as color
