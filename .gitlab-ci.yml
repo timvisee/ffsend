@@ -93,20 +93,23 @@ build-x86_64-linux-musl:
     # Install the static target
     - rustup target add $RUST_TARGET
 
-    # Build OpenSSL statically
-    - apt-get install -y build-essential wget musl-tools
+    # Build OpenSSL statically, against musl (not glibc)
+    - apt-get install -y build-essential wget musl-tools linux-libc-dev
+    # musl-tools does not ship Linux kernel headers which OpenSSL needs, link them
+    - ln -s /usr/include/linux /usr/include/x86_64-linux-musl/linux
+    - ln -s /usr/include/x86_64-linux-gnu/asm /usr/include/x86_64-linux-musl/asm
+    - ln -s /usr/include/asm-generic /usr/include/x86_64-linux-musl/asm-generic
     - wget https://github.com/openssl/openssl/releases/download/openssl-3.0.15/openssl-3.0.15.tar.gz
-    - tar xzvf openssl-3.0.15.tar.gz
+    - tar xzf openssl-3.0.15.tar.gz
     - cd openssl-3.0.15
-    - ./config no-async -fPIC --openssldir=/usr/local/ssl --prefix=/usr/local
-    - make
-    - make install
+    - CC=musl-gcc ./Configure linux-x86_64 no-shared no-async -fPIC --prefix=/usr/local/musl --openssldir=/usr/local/musl/ssl --libdir=lib
+    - make -j$(nproc)
+    - make install_sw
     - cd ..
 
     # Statically build ffsend
     - export OPENSSL_STATIC=1
-    - export OPENSSL_LIB_DIR=/usr/local/lib64
-    - export OPENSSL_INCLUDE_DIR=/usr/local/include
+    - export OPENSSL_DIR=/usr/local/musl
     - cargo build --target=$RUST_TARGET --release --verbose
 
     # Prepare the release artifact, strip it
