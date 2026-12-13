@@ -4,8 +4,6 @@ use clap::ArgMatches;
 use ffsend_api::url::Url;
 
 use super::Matcher;
-#[cfg(feature = "archive")]
-use crate::archive::format::ArchiveFormat;
 use crate::cmd::arg::{ArgPassword, ArgUrl, CmdArgOption};
 #[cfg(feature = "archive")]
 use crate::util::env_var_present;
@@ -56,22 +54,6 @@ impl<'a: 'b, 'b> DownloadMatcher<'a> {
     #[cfg(feature = "archive")]
     pub fn extract(&self) -> bool {
         self.matches.is_present("extract") || env_var_present("FFSEND_EXTRACT")
-    }
-
-    #[cfg(feature = "archive")]
-    pub fn archive_format(&self, mime: &str) -> ArchiveFormat {
-        match mime.to_lowercase().as_str() {
-            #[cfg(feature = "archive-tar")]
-            "application/x-tar" => ArchiveFormat::Tar,
-            #[cfg(feature = "archive-zip")]
-            "application/zip" => ArchiveFormat::Zip,
-            &_ => ArchiveFormat::None,
-        }
-    }
-
-    #[cfg(feature = "archive")]
-    pub fn is_archive(&self, mime: &str) -> bool {
-        ArchiveFormat::None != self.archive_format(mime)
     }
 }
 

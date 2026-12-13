@@ -1,4 +1,3 @@
-#![cfg(feature = "archive-tar")]
 use std::io::{Read, Seek};
 use std::path::Path;
 

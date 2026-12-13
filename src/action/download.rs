@@ -18,8 +18,6 @@ use tempfile::{Builder as TempBuilder, NamedTempFile};
 
 use super::select_api_version;
 #[cfg(feature = "archive")]
-use crate::archive::extractor::Extractor;
-#[cfg(feature = "archive")]
 use crate::archive::format::ArchiveFormat;
 use crate::client::create_config;
 use crate::cmd::matcher::{download::DownloadMatcher, main::MainMatcher, Matcher};
@@ -106,12 +104,16 @@ impl<'a> Download<'a> {
 
         // Check whether to extract
         #[cfg(feature = "archive")]
+        #[allow(unused_mut)]
         let mut extract = matcher_download.extract();
-
         #[cfg(feature = "archive")]
+        let archive_format = ArchiveFormat::from_mime(metadata.metadata().mime());
+
+        #[cfg(feature = "archive-tar")]
         {
-            // Ask to extract if downloading an archive
-            if !extract && matcher_download.is_archive(metadata.metadata().mime()) {
+            // Ask to extract if downloading a TAR archive, the format ffsend archives in by default
+            // Other formats such as ZIP are commonly shared as-is, only extract those when asked to
+            if !extract && archive_format == Some(ArchiveFormat::Tar) {
                 if prompt_yes(
                     "You're downloading an archive, extract it into the selected directory?",
                     Some(true),
@@ -121,6 +123,14 @@ impl<'a> Download<'a> {
                 }
             }
         }
+
+        // Only supported archive formats can be extracted, fail before downloading
+        #[cfg(feature = "archive")]
+        let archive_format = if extract {
+            Some(archive_format.ok_or(ExtractError::UnsupportedFormat)?)
+        } else {
+            None
+        };
 
         // Prepare the download target and output path to use
         #[cfg(feature = "archive")]
@@ -136,28 +146,16 @@ impl<'a> Download<'a> {
         );
         #[cfg(feature = "archive")]
         let output_path = target.clone();
-        #[cfg(feature = "archive")]
-        #[allow(unused_mut)]
-        let mut archive_format = ArchiveFormat::None;
 
         #[cfg(feature = "archive")]
         {
             // Allocate an archive file, and update the download and target paths
-            if extract {
-                archive_format = matcher_download.archive_format(metadata.metadata().mime());
-                let archive_extention = match archive_format {
-                    ArchiveFormat::None => "",
-                    #[cfg(feature = "archive-tar")]
-                    ArchiveFormat::Tar => ".tar",
-                    #[cfg(feature = "archive-zip")]
-                    ArchiveFormat::Zip => ".zip",
-                };
-
+            if let Some(archive_format) = archive_format {
                 // Allocate a temporary file to download the archive to
                 tmp_archive = Some(
                     TempBuilder::new()
                         .prefix(&format!(".{}-archive-", crate_name!()))
-                        .suffix(archive_extention)
+                        .suffix(archive_format.extension())
                         .tempfile()
                         .map_err(ExtractError::TempFile)?,
                 );
@@ -191,14 +189,13 @@ impl<'a> Download<'a> {
         // Extract the downloaded file if working with an archive
         #[cfg(feature = "archive")]
         {
-            if extract {
+            if let Some(archive_format) = archive_format {
                 eprintln!("Extracting...");
 
                 // Extract the downloaded file
-                let file = tmp_archive.unwrap().into_file();
-                let mut extractor = Extractor::with_format(archive_format, file);
-                extractor
-                    .extract(output_path)
+                archive_format
+                    .reader(tmp_archive.unwrap().into_file())
+                    .and_then(|mut reader| reader.extract(&output_path))
                     .map_err(ExtractError::Extract)?;
             }
         }
@@ -443,4 +440,8 @@ pub enum ExtractError {
     /// Failed to extract the file contents to the target directory.
     #[fail(display = "failed to extract archive contents to target directory")]
     Extract(#[cause] IoError),
+
+    /// The file is not an archive in a supported format.
+    #[fail(display = "the file is not an archive in a supported format, cannot extract")]
+    UnsupportedFormat,
 }

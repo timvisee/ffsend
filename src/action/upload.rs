@@ -22,8 +22,6 @@ use qr2term::print_qr;
 use tempfile::{Builder as TempBuilder, NamedTempFile};
 
 use super::select_api_version;
-#[cfg(feature = "archive")]
-use crate::archive::format::{self, ArchiveFormat};
 use crate::client::create_config;
 use crate::cmd::matcher::{MainMatcher, Matcher, UploadMatcher};
 #[cfg(feature = "history")]
@@ -149,14 +147,8 @@ impl<'a> Upload<'a> {
             // Archive the selected file or directory
             if archive {
                 eprintln!("Archiving...");
-                let fmt = matcher_upload.archive_format();
-                let archive_extention = match fmt {
-                    ArchiveFormat::None => "",
-                    #[cfg(feature = "archive-tar")]
-                    ArchiveFormat::Tar => ".tar",
-                    #[cfg(feature = "archive-zip")]
-                    ArchiveFormat::Zip => ".zip",
-                };
+                let format = matcher_upload.archive_format();
+                let archive_extention = format.extension();
 
                 // Create a new temporary file to write the archive to
                 tmp_archive = Some(
@@ -209,8 +201,7 @@ impl<'a> Upload<'a> {
                     };
 
                     // Build an archive writer, append each file
-                    let mut writer = format::make_writer(fmt, archive_file)
-                        .expect("failed to write archive file");
+                    let mut writer = format.writer(archive_file);
                     for path in &paths {
                         // Canonicalize the path
                         let mut path = Path::new(path).to_path_buf();

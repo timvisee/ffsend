@@ -1,4 +1,3 @@
-#![cfg(feature = "archive-tar")]
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
