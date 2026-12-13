@@ -49,16 +49,30 @@ impl CmdUpload {
                     .help("Delete local file after upload"),
             );
 
-        // Optional archive support
-        #[cfg(feature = "archive")]
+        // Optional tar archive support
+        #[cfg(feature = "archive-tar")]
         {
             cmd = cmd.arg(
-                Arg::with_name("archive")
-                    .long("archive")
-                    .short("a")
-                    .alias("arch")
-                    .help("Archive the upload in a single file"),
-            )
+                Arg::with_name("tar")
+                    .long("tar")
+                    .short("a") // for compatibility with --archive old arg
+                    .alias("archive") // for compatibility with --archive old arg
+                    .alias("arch") // for compatibility with --archive old arg
+                    .help("Archive the upload in a single file (using TAR format)")
+                    .conflicts_with("zip"),
+            );
+        }
+
+        // Optional ZIP archive support
+        #[cfg(feature = "archive-zip")]
+        {
+            cmd = cmd.arg(
+                Arg::with_name("zip")
+                    .long("zip")
+                    .short("z")
+                    .help("Archive the upload in a single file (using ZIP format)")
+                    .conflicts_with("tar"),
+            );
         }
 
         // Optional clipboard support

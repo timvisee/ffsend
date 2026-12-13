@@ -1,4 +1,8 @@
 fn main() {
+    // Enable internal archive feature if any archive format is enabled
+    #[cfg(any(feature = "archive-tar", feature = "archive-zip"))]
+    println!("cargo:rustc-cfg=feature=\"archive\"");
+
     #[cfg(all(
         feature = "clipboard",
         any(

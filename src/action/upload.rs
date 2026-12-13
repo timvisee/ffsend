@@ -22,8 +22,6 @@ use qr2term::print_qr;
 use tempfile::{Builder as TempBuilder, NamedTempFile};
 
 use super::select_api_version;
-#[cfg(feature = "archive")]
-use crate::archive::archiver::Archiver;
 use crate::client::create_config;
 use crate::cmd::matcher::{MainMatcher, Matcher, UploadMatcher};
 #[cfg(feature = "history")]
@@ -149,7 +147,8 @@ impl<'a> Upload<'a> {
             // Archive the selected file or directory
             if archive {
                 eprintln!("Archiving...");
-                let archive_extention = ".tar";
+                let format = matcher_upload.archive_format();
+                let archive_extention = format.extension();
 
                 // Create a new temporary file to write the archive to
                 tmp_archive = Some(
@@ -201,8 +200,8 @@ impl<'a> Upload<'a> {
                         }
                     };
 
-                    // Build an archiver, append each file
-                    let mut archiver = Archiver::new(archive_file);
+                    // Build an archive writer, append each file
+                    let mut writer = format.writer(archive_file);
                     for path in &paths {
                         // Canonicalize the path
                         let mut path = Path::new(path).to_path_buf();
@@ -211,18 +210,31 @@ impl<'a> Upload<'a> {
                         }
 
                         // Find relative name to share dir, used to derive name from
-                        let name = diff_paths(&path, &shared_dir)
+                        let name_rel = diff_paths(&path, &shared_dir)
                             .expect("failed to determine relative path of file to archive");
-                        let name = name.to_str().expect("failed to get file path");
 
-                        // Add file to archiver
-                        archiver
-                            .append_path(name, &path)
-                            .map_err(ArchiveError::AddFile)?;
+                        if path.is_file() {
+                            let mut f =
+                                std::fs::File::open(&path).map_err(ArchiveError::AddFile)?;
+                            writer
+                                .append_file(name_rel.as_path(), &mut f)
+                                .map_err(ArchiveError::AddFile)?;
+                        } else if path.is_dir() {
+                            writer
+                                .append_dir(name_rel.as_path(), &path)
+                                .map_err(ArchiveError::AddFile)?;
+                        } else {
+                            return Err(Error::Archive(ArchiveError::AddFile(
+                                std::io::Error::new(
+                                    std::io::ErrorKind::NotFound,
+                                    "path is neither file nor directory",
+                                ),
+                            )));
+                        }
                     }
 
                     // Finish the archival process, writes the archive file
-                    archiver.finish().map_err(ArchiveError::Write)?;
+                    writer.finish().map_err(ArchiveError::Write)?;
 
                     // Append archive extension to name, set to upload archived file
                     if let Some(ref mut file_name) = file_name {

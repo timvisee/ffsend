@@ -83,7 +83,7 @@ https://send.vis.ee/#sample-share-url
 # - Archive the file before uploading
 # - Copy the shareable link to your clipboard
 # - Open the shareable link in your browser
-$ ffsend upload --downloads 1 --expiry-time 5m --password --archive --copy --open my-file.txt
+$ ffsend upload --downloads 1 --expiry-time 5m --password --tar --copy --open my-file.txt
 Password: ******
 https://send.vis.ee/#sample-share-url
 
@@ -514,19 +514,20 @@ Different use flags are available for `ffsend` to toggle whether to include
 various features.
 The following features are available, some of which are enabled by default:
 
-| Feature         | Enabled | Description                                                |
-| :-------------: | :-----: | :--------------------------------------------------------- |
-| `send2`         | Default | Support for Send v2 servers                                |
-| `send3`         | Default | Support for Send v3 servers                                |
-| `crypto-ring`   | Default | Use ring as cryptography backend                           |
-| `crypto-openssl`|         | Use OpenSSL as cryptography backend                        |
-| `clipboard`     | Default | Support for copying links to the clipboard                 |
-| `history`       | Default | Support for tracking files in history                      |
-| `archive`       | Default | Support for archiving and extracting uploads and downloads |
-| `qrcode`        | Default | Support for rendering a QR code for a share URL            |
-| `urlshorten`    | Default | Support for shortening share URLs                          |
-| `infer-command` | Default | Support for inferring subcommand based on binary name      |
-| `no-color`      |         | Compile without color support in error and help messages   |
+|     Feature      | Enabled | Description                                                             |
+|:----------------:| :-----: |:------------------------------------------------------------------------|
+|     `send2`      | Default | Support for Send v2 servers                                             |
+|     `send3`      | Default | Support for Send v3 servers                                             |
+|  `crypto-ring`   | Default | Use ring as cryptography backend                                        |
+| `crypto-openssl` |         | Use OpenSSL as cryptography backend                                     |
+|   `clipboard`    | Default | Support for copying links to the clipboard                              |
+|    `history`     | Default | Support for tracking files in history                                   |
+|  `archive-tar`   | Default | Support for archiving and extracting uploads and downloads (TAR format) |
+|  `archive-zip`   | Default | Support for archiving and extracting uploads and downloads (ZIP format) |
+|     `qrcode`     | Default | Support for rendering a QR code for a share URL                         |
+|   `urlshorten`   | Default | Support for shortening share URLs                                       |
+| `infer-command`  | Default | Support for inferring subcommand based on binary name                   |
+|    `no-color`    |         | Compile without color support in error and help messages                |
 
 To enable features during building or installation, specify them with
 `--features <features...>` when using `cargo`.
@@ -569,19 +570,21 @@ These environment variables may be used to toggle a flag, simply by making them
 available. The actual value of these variables is ignored, and variables may be
 empty.
 
-| Variable             | CLI flag        | Description                        |
-| :------------------- | :-------------: | :--------------------------------- |
-| `FFSEND_FORCE`       | `--force`       | Force operations                   |
-| `FFSEND_NO_INTERACT` | `--no-interact` | No interaction for prompts         |
-| `FFSEND_YES`         | `--yes`         | Assume yes for prompts             |
-| `FFSEND_INCOGNITO`   | `--incognito`   | Incognito mode, don't use history  |
-| `FFSEND_OPEN`        | `--open`        | Open share link of uploaded file   |
-| `FFSEND_ARCHIVE`     | `--archive`     | Archive files uploaded             |
-| `FFSEND_EXTRACT`     | `--extract`     | Extract files downloaded           |
-| `FFSEND_COPY`        | `--copy`        | Copy share link to clipboard       |
-| `FFSEND_COPY_CMD`    | `--copy-cmd`    | Copy download command to clipboard |
-| `FFSEND_QUIET`       | `--quiet`       | Log quiet information              |
-| `FFSEND_VERBOSE`     | `--verbose`     | Log verbose information            |
+| Variable             |    CLI flag     | Description                                                              |
+|:---------------------|:---------------:|:-------------------------------------------------------------------------|
+| `FFSEND_FORCE`       |    `--force`    | Force operations                                                         |
+| `FFSEND_NO_INTERACT` | `--no-interact` | No interaction for prompts                                               |
+| `FFSEND_YES`         |     `--yes`     | Assume yes for prompts                                                   |
+| `FFSEND_INCOGNITO`   |  `--incognito`  | Incognito mode, don't use history                                        |
+| `FFSEND_OPEN`        |    `--open`     | Open share link of uploaded file                                         |
+| `FFSEND_ARCHIVE_TAR` |     `--tar`     | Archive files uploaded in TAR format                                     |
+| `FFSEND_ARCHIVE_ZIP` |     `--zip`     | Archive files uploaded in ZIP format                                     |
+| `FFSEND_ARCHIVE`     |   `--archive`   | Archive files uploaded (TAR format, keep for compatibility, use `--tar`) |
+| `FFSEND_EXTRACT`     |   `--extract`   | Extract files downloaded                                                 |
+| `FFSEND_COPY`        |    `--copy`     | Copy share link to clipboard                                             |
+| `FFSEND_COPY_CMD`    |  `--copy-cmd`   | Copy download command to clipboard                                       |
+| `FFSEND_QUIET`       |    `--quiet`    | Log quiet information                                                    |
+| `FFSEND_VERBOSE`     |   `--verbose`   | Log verbose information                                                  |
 
 Some environment variables may be set at compile time to tweak some defaults.
 
