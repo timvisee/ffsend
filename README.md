@@ -140,9 +140,11 @@ all available subcommands.
 - Linux:
   - OpenSSL & CA certificates:
     - Ubuntu, Debian and derivatives: `apt install openssl ca-certificates`
+    - openSUSE: `zypper install openssl ca-certificates`
   - Optional: `xclip` or `xsel` for clipboard support
     - Ubuntu, Debian and derivatives: `apt install xclip`
-    - CentOS/Red Hat/openSUSE/Fedora: `yum install xclip`
+    - CentOS/Red Hat/Fedora: `yum install xclip`
+    - SLES/openSUSE: `zypper install xclip`
     - Arch: `pacman -S xclip`
 - Windows specific:
   - Optional OpenSSL with `crypto-openssl` feature: [» Installer][openssl-windows-installer] (`v1.1.0j` or above)
@@ -449,7 +451,8 @@ before proceeding:
 - [OpenSSL][openssl] or [LibreSSL][libressl] libraries/headers:
   - Linux:
     - Ubuntu, Debian and derivatives: `apt install build-essential cmake pkg-config libssl-dev`
-    - CentOS/Red Hat/openSUSE: `yum install gcc gcc-c++ make cmake openssl-devel`
+    - CentOS/Red Hat: `yum install gcc gcc-c++ make cmake openssl-devel`
+    - SLES/openSUSE: `zypper install gcc gcc-c++ make cmake libopenssl-devel`
     - Arch: `pacman -S openssl base-devel`
     - Gentoo: `emerge -a dev-util/pkgconfig dev-util/cmake dev-libs/openssl`
     - Fedora: `dnf install gcc gcc-c++ make cmake openssl-devel`
